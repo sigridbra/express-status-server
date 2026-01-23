@@ -64,10 +64,23 @@ function handleStatusCodeRequest(req, res, statusCode, ignoredPath = null) {
     response.ignoredPath = ignoredPath;
   }
 
-  if(statusCode == 499) {
-    setTimeout(function(){
-    console.log("Returning 499 after delay");
-    }, 100000);
+  if (statusCode == 499) {
+    const delayMs = 100000; // 100 seconds
+    const timer = setTimeout(() => {
+      console.log("Returning 499 after delay");
+      if (!res.headersSent) {
+        res.status(statusCode).json(response);
+      }
+    }, delayMs);
+
+    // Clear the timer if the client disconnects before the delay completes
+    req.on('close', () => {
+      if (!res.headersSent) {
+        clearTimeout(timer);
+      }
+    });
+
+    return; // don't send the immediate response below
   }
   
   res.status(statusCode).json(response);
