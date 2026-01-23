@@ -63,6 +63,12 @@ function handleStatusCodeRequest(req, res, statusCode, ignoredPath = null) {
   if (ignoredPath) {
     response.ignoredPath = ignoredPath;
   }
+
+  if(statusCode == 499) {
+    setTimeout(function(){
+    console.log("Returning 499 after delay");
+    }, 100000);
+  }
   
   res.status(statusCode).json(response);
 }
